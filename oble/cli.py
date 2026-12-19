@@ -199,6 +199,10 @@ def main() -> None:
         except KeyboardInterrupt:
             print(color("\n\n  [!] Interrupted. Goodbye!\n", C.YELLOW))
             sys.exit(0)
+        except EOFError:
+            # stdin closed (piped input or no terminal): leave quietly
+            print()
+            sys.exit(0)
         except Exception as e:
             print(color(f"\n  [✘] Fatal error: {e}", C.RED))
             traceback.print_exc()

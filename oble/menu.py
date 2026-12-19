@@ -7,6 +7,7 @@ import time
 
 from . import __website__
 from .interactive import module_about, module_adapters, module_cod, module_demo, module_device_detail, module_export_last, module_kb, module_live_scan, module_oui, module_parse, module_settings
+from . import ui
 from .ui import C, banner, clear, color, err, pause, terminal_width, warn
 
 

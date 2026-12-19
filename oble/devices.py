@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from .knowledge import CLASSIC_SERVICES, COMPANY_IDS, GATT_SERVICES, company_name, is_locally_administered, normalize_mac, oui_lookup, parse_cod, uuid16
 from .local import _yn, run_local, strip_terminal, which
+from . import ui
 from .ui import progress_bar
 
 

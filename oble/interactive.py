@@ -18,6 +18,7 @@ from .knowledge import CLASSIC_SERVICES, COMPANY_IDS, GATT_CHARACTERISTICS, GATT
 from .local import enumerate_adapters
 from .report import render_adapters, render_device_detail, render_findings, render_grade, render_report, render_vuln
 from .save import _ts, offer_export, offer_save
+from . import ui
 from .ui import C, ask, color, confirm, err, hint, info, menu_choice, ok, print_header, section, table, warn
 
 
