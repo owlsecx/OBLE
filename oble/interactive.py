@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+from .compare import DIFF_FORMATS, compare_reports, read_report, render_diff
+from .accepted import accepted_text
+from .accepted import load_accepted
+from .accepted import apply_accepted
+from . import ui
 import sys
 import time
 import concurrent.futures as cf
 from pathlib import Path
 from typing import Any, Dict, List
 
-from . import __author__, __version__, __website__
+from .identity import __author__, __version__, __website__
 from .assess import build_report
 from .config import CONFIG, _CONFIG_FILE, save_config
 from .constants import SEVERITIES
@@ -18,7 +23,6 @@ from .knowledge import CLASSIC_SERVICES, COMPANY_IDS, GATT_CHARACTERISTICS, GATT
 from .local import enumerate_adapters
 from .report import render_adapters, render_device_detail, render_findings, render_grade, render_report, render_vuln
 from .save import _ts, offer_export, offer_save
-from . import ui
 from .ui import C, ask, color, confirm, err, hint, info, menu_choice, ok, print_header, section, table, warn
 
 
@@ -43,13 +47,24 @@ def _with_spinner(fn: Any, *a: Any, label: str = "working", **kw: Any) -> Any:
         return fut.result()
 
 
+def _without_accepted(rep: Dict[str, Any]) -> Dict[str, Any]:
+    """Leave out what the list of the settings accepts."""
+    if CONFIG.get("accept_file"):
+        try:
+            rep = apply_accepted(rep, load_accepted(CONFIG["accept_file"]))
+        except (OSError, ValueError) as e:
+            err("Accepted list not used: " + str(e))
+    return dict(rep, min_severity=CONFIG.get("min_severity", "info"))
+
+
 def module_adapters() -> None:
     print_header("Local Adapters & Stack (read-only)")
     env = _with_spinner(enumerate_adapters, label="querying adapters")
-    rep = build_report(env, None, "local adapters")
+    rep = _without_accepted(build_report(env, None, "local adapters"))
     render_adapters(env)
     render_findings(rep, CONFIG["min_severity"], CONFIG["show_pass"])
     render_grade(rep)
+    print(accepted_text(rep), end="")
     _LAST["report"] = rep
     offer_export(rep, "adapters")
 
@@ -70,7 +85,7 @@ def module_live_scan() -> None:
         hint("Use option [3] to paste/load captured output, or [9] for the demo.")
         return
     ds, notes, raw = _with_spinner(live_discovery, secs_i, label=f"discovering ({secs_i}s)")
-    rep = build_report(env, ds, f"live discovery {secs_i}s", notes)
+    rep = _without_accepted(build_report(env, ds, f"live discovery {secs_i}s", notes))
     _LAST["report"], _LAST["raw"] = rep, raw
     render_report(rep, CONFIG["min_severity"], CONFIG["show_pass"])
     if raw and confirm("Save raw capture for later offline review?"):
@@ -120,7 +135,7 @@ def module_parse() -> None:
     env = None
     if confirm("Include local adapter/stack checks too?", False):
         env = _with_spinner(enumerate_adapters, label="querying adapters")
-    rep = build_report(env, ds, "captured output")
+    rep = _without_accepted(build_report(env, ds, "captured output"))
     _LAST["report"] = rep
     render_report(rep, CONFIG["min_severity"], CONFIG["show_pass"])
     offer_export(rep, "capture")
@@ -221,6 +236,23 @@ def module_export_last() -> None:
     if not _LAST.get("report"):
         warn("Nothing to export yet."); return
     offer_export(_LAST["report"], "last")
+
+
+def module_compare() -> None:
+    print_header("Compare two reports")
+    info("Two JSON reports of OBLE; a line that only moved is no difference.")
+    old = ask("Older report")
+    new = ask("Newer report") if old else ""
+    if not new:
+        err("No path entered.")
+        return
+    try:
+        diff = compare_reports(read_report(old), read_report(new))
+    except (OSError, ValueError) as e:
+        err(str(e))
+        return
+    render_diff(diff)
+    offer_save(DIFF_FORMATS["html"](diff), "oble-comparison.html")
 
 
 def module_settings() -> None:

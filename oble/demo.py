@@ -20,7 +20,7 @@ DEMO_HCICONFIG = """hci0:	Type: Primary  Bus: USB
 	Packet type: DM1 DM3 DM5 DH1 DH3 DH5 HV1 HV2 HV3
 	Link policy: RSWITCH SNIFF
 	Link mode: SLAVE ACCEPT
-	Name: 'khaled-laptop'
+	Name: 'alice-laptop'
 	Class: 0x6c010c
 	Service Classes: Rendering, Capturing, Audio, Telephony
 	Device Class: Computer, Laptop
@@ -31,8 +31,8 @@ DEMO_HCICONFIG = """hci0:	Type: Primary  Bus: USB
 
 
 DEMO_SHOW = """Controller 3C:A9:F4:12:34:56 (public)
-	Name: khaled-laptop
-	Alias: khaled-laptop
+	Name: alice-laptop
+	Alias: alice-laptop
 	Class: 0x006c010c
 	Powered: yes
 	Discoverable: yes
@@ -66,7 +66,7 @@ DEMO_CAPTURE = """## bluetoothctl scan on
 [bluetooth]# scan on
 Discovery started
 [CHG] Controller 3C:A9:F4:12:34:56 Discovering: yes
-[NEW] Device F4:F1:5A:AA:10:01 Khaled's iPhone
+[NEW] Device F4:F1:5A:AA:10:01 Alice's iPhone
 [NEW] Device C1:22:33:44:55:66 Dexcom G6 CGM
 [NEW] Device 4A:8B:11:22:33:44 4A-8B-11-22-33-44
 [NEW] Device D8:80:39:AB:CD:EF Nuki Smart Lock

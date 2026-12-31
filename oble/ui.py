@@ -10,7 +10,7 @@ import textwrap
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
 
-from . import __author__, __version__, __website__
+from .identity import __author__, __version__, __website__
 
 
 class C:

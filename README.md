@@ -4,17 +4,17 @@
 adapters · passive discovery · Class-of-Device · OUI · GATT · vuln classes · risk grade</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000" alt="Platform Linux"/>
-  <img src="https://img.shields.io/badge/Category-OWireless-0a0a0a?style=flat-square&labelColor=b30000" alt="Category OWireless"/>
-  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000" alt="License GPL-3.0-only"/>
-  <img src="https://img.shields.io/badge/Python%203-0a0a0a?style=flat-square&labelColor=b30000" alt="Python 3"/>
-  <img src="https://img.shields.io/badge/Deps-stdlib%20only-0a0a0a?style=flat-square&labelColor=b30000" alt="Deps stdlib only"/>
-  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000" alt="OwlSec Toolkit"/>
-  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000" alt="Version 1.0"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-OWireless-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python%203-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Deps-stdlib%20only-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-2.0.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
 <p align="center">
-  <a href="https://github.com/owlsecx/OBLE/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://github.com/owlsecx/OBLE/releases/tag/v2.0.0"><b>⬇️ Download v2.0.0</b></a> ·
   <a href="https://owlsec.org"><b>owlsec.org</b></a>
 </p>
 
@@ -71,8 +71,10 @@ Nothing it does can change or attack a device. That is OBLE.
   vulnerability-class catalogue with MITRE ATT&CK tags
 - **Assessment** of each device and the local stack, with remediation
 - Weighted **A+…F risk grade**
-- Export to **TXT / Markdown / JSON / CSV / SARIF 2.1.0**
+- Export to **HTML / TXT / Markdown / JSON / CSV / SARIF 2.1.0**
 - Full CLI with CI gates (`--min-severity`, `--fail-on`) and a `--demo` self-test
+- **Accepted findings** — a JSON list with reason and end date keeps known exceptions out of the score
+- **Comparison** — what is new and what was resolved since an earlier report
 
 ---
 
@@ -88,7 +90,7 @@ Nothing it does can change or attack a device. That is OBLE.
 ## 📥 Install / Download
 
 **Prebuilt Linux x86-64 binary** — download `OBLE` from the
-[v1.0 release](https://github.com/owlsecx/OBLE/releases/tag/v1.0):
+[v2.0.0 release](https://github.com/owlsecx/OBLE/releases/tag/v2.0.0):
 
 ```bash
 chmod +x OBLE
@@ -115,7 +117,25 @@ OBLE --scan 10                        # live passive discovery (local adapter)
 OBLE --parse capture.txt              # audit a captured scan (offline)
 OBLE --parse capture.txt --format sarif -o oble.sarif --fail-on high
 OBLE --min-severity medium --parse capture.txt
+OBLE --parse capture.txt -o report.html            # the file name decides the format
+OBLE --parse capture.txt --accept accepted.json    # known exceptions, see below
+OBLE --parse capture.txt --baseline old.json       # new and resolved findings
+OBLE --compare old.json new.json -o diff.html # two saved reports
 ```
+
+Exit codes: `0` done, `1` error or a capture without a Bluetooth address, `2` the
+`--fail-on` level was reached (with a comparison: by a new finding).
+
+### Accepted findings
+
+```json
+[
+  {"rule": "adapter-discoverable-always", "where": "*", "reason": "decided by the team", "expires": "2027-06-30"}
+]
+```
+
+`rule` is the `check` of a finding in the JSON, CSV or HTML report. `where` is compared with the file, `file:line`, the target and the evidence of a finding and may
+use `*` and `?`; `expires` is optional. Accepted findings leave the score but stay listed.
 
 Everything is read-only; `--demo` uses synthetic data and touches no hardware.
 
@@ -148,6 +168,13 @@ oble/local.py
 oble/menu.py
 oble/report.py
 oble/save.py
+oble/accepted.py
+oble/compare.py
+oble/html_report.py
+oble/htmlkit.py
+oble/identity.py
+oble/interrupt.py
+oble/view.py
 oble/ui.py
 ```
 

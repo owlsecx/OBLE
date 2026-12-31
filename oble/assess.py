@@ -6,7 +6,7 @@ import re
 import platform
 from typing import Any, Dict, List, Optional, Tuple
 
-from . import __version__
+from .identity import __version__
 from .config import CONFIG
 from .constants import CATEGORIES, SEVERITIES, _SEV_PENALTY, finding, sev_rank
 from .devices import DeviceSet, display_name

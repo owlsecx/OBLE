@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from .accepted import accepted_text
 import textwrap
 from typing import Any, Dict, List
 
@@ -199,6 +200,7 @@ def render_report(report: Dict[str, Any], minimum: str = "info", show_pass: bool
         print("  └" + "─" * 40)
     for n in report.get("notes", []):
         hint(n)
+    print(accepted_text(report), end="")
 
 
 def render_vuln(v: Dict[str, Any]) -> None:

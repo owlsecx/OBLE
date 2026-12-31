@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+from .interactive import module_compare
+from . import ui
 import sys
 import time
 
-from . import __website__
+from .identity import __website__
 from .interactive import module_about, module_adapters, module_cod, module_demo, module_device_detail, module_export_last, module_kb, module_live_scan, module_oui, module_parse, module_settings
-from . import ui
 from .ui import C, banner, clear, color, err, pause, terminal_width, warn
 
 
@@ -21,6 +22,7 @@ _MENU_ITEMS = [
     ("7", C.MAGENTA, "Knowledge Base",   "vulns, GATT, company IDs, LMP"),
     ("8", C.MAGENTA, "Export Last",      "TXT / MD / JSON / CSV / SARIF"),
     ("9", C.YELLOW,  "Demo & Self-test", "synthetic captured output"),
+    ("C", C.CYAN,    "Compare Reports",  "what is new, what was resolved"),
     ("S", C.BLUE,    "Settings",         ""),
     ("A", C.BLUE,    "About",            ""),
     ("X", C.RED,     "Exit",             ""),
@@ -30,7 +32,7 @@ _MENU_ITEMS = [
 _DISPATCH = {
     "1": module_adapters, "2": module_live_scan, "3": module_parse,
     "4": module_device_detail, "5": module_oui, "6": module_cod, "7": module_kb,
-    "8": module_export_last, "9": module_demo, "S": module_settings, "A": module_about,
+    "8": module_export_last, "9": module_demo, "C": module_compare, "S": module_settings, "A": module_about,
 }
 
 

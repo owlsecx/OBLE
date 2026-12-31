@@ -129,9 +129,9 @@ def offer_export(report: Dict[str, Any], label: str = "scan") -> None:
         return
     print()
     for i, (k, lbl) in enumerate((("txt", "TXT"), ("md", "Markdown"), ("json", "JSON"),
-                                  ("csv", "CSV (findings)"), ("sarif", "SARIF 2.1.0")), 1):
+                                  ("csv", "CSV (findings)"), ("sarif", "SARIF 2.1.0"), ("html", "HTML")), 1):
         print(f"  {color(f'[{i}]', C.GREEN)}  {lbl}")
-    fmt = {"1": "txt", "2": "md", "3": "json", "4": "csv", "5": "sarif"}.get(
+    fmt = {"1": "txt", "2": "md", "3": "json", "4": "csv", "5": "sarif", "6": "html"}.get(
         input(color("  [»] Format [1]: ", C.CYAN)).strip() or "1", "txt")
     data = export_report(report, fmt, CONFIG.get("min_severity", "info"))
     offer_save(data, f"oble-{label}-{_ts()}{_EXPORTERS[fmt][1]}", ask_first=False)

@@ -16,6 +16,7 @@ _CONFIG_FILE  = _APP_DIR / "config.json"
 
 
 _DEFAULT_CONFIG: Dict[str, Any] = {
+    "accept_file":      "",
     "timeout":          8.0,      # per local command (seconds)
     "scan_seconds":     10,       # passive discovery window
     "min_severity":     "info",   # hide findings below this level

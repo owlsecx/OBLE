@@ -2,6 +2,12 @@
 
 from __future__ import annotations
 
+from .compare import show_diff
+from .compare import read_report
+from .compare import compare_reports
+from .accepted import apply_accepted
+from .accepted import load_accepted
+from .interrupt import single_interrupt
 import argparse
 import sys
 import json
@@ -9,7 +15,7 @@ import traceback
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from . import __version__, __website__
+from .identity import __version__, __website__
 from .assess import build_report
 from .config import CONFIG
 from .constants import SEVERITIES, sev_rank
@@ -81,6 +87,10 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--json", action="store_true", help="shortcut for --format json")
     parser.add_argument("-o", "--output", help="write report to file")
     parser.add_argument("--timeout", type=float, help="per local command timeout (s)")
+    parser.add_argument("--accept", metavar="FILE", help="JSON list of accepted findings (see the README)")
+    parser.add_argument("--baseline", metavar="OLD.json",
+                        help="audit, then show what is new and what was resolved since a saved report")
+    parser.add_argument("--compare", nargs=2, metavar=("OLD.json", "NEW.json"), help="compare two saved reports")
     parser.add_argument("-q", "--quiet", action="store_true", help="hide passed checks")
     parser.add_argument("--no-color", action="store_true", help="disable ANSI colours")
     parser.add_argument("--version", action="version",
@@ -96,8 +106,16 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
     minimum = args.min_severity or CONFIG.get("min_severity", "info")
     if minimum not in SEVERITIES:
         minimum = "info"
-    fmt = "json" if args.json else (args.format or ("txt" if args.output else ""))
+    by_name = Path(args.output).suffix.lower().lstrip(".") if args.output else ""
+    fmt = "json" if args.json else (args.format or (by_name if by_name in _EXPORTERS else "txt" if args.output else ""))
 
+    if args.compare:
+        try:
+            diff = compare_reports(*(read_report(p) for p in args.compare))
+        except (OSError, ValueError) as e:
+            print(f"[ERROR] {e}", file=sys.stderr)
+            return 1
+        return show_diff(diff, fmt or "txt", args.output, args.fail_on or CONFIG.get("fail_on", "none"), _emit)
     if args.oui:
         m = normalize_mac(args.oui) or normalize_mac((args.oui.strip() + ":00:00:00")[:17])
         if not m:
@@ -129,6 +147,13 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
             render_vuln(v)
         return 0
 
+    accepted = []
+    if args.accept or CONFIG.get("accept_file"):
+        try:
+            accepted = load_accepted(args.accept or CONFIG["accept_file"])
+        except (OSError, ValueError) as e:
+            print(f"[ERROR] {e}", file=sys.stderr)
+            return 1
     rep: Optional[Dict[str, Any]] = None
     if args.demo:
         rep = run_demo()
@@ -172,6 +197,16 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
         parser.print_help()
         return 0
 
+    if accepted:
+        rep = apply_accepted(rep, accepted)
+    rep["min_severity"] = minimum
+    if args.baseline:
+        try:
+            diff = compare_reports(read_report(args.baseline), rep)
+        except (OSError, ValueError) as e:
+            print(f"[ERROR] {e}", file=sys.stderr)
+            return 1
+        return show_diff(diff, fmt or "txt", args.output, args.fail_on or CONFIG.get("fail_on", "none"), _emit)
     rc = 0
     if fmt:
         rc = _emit(export_report(rep, fmt, minimum), args.output)
@@ -187,6 +222,7 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
 
 
 def main() -> None:
+    single_interrupt()
     if len(sys.argv) > 1:
         try:
             sys.exit(cli_main())
@@ -196,12 +232,8 @@ def main() -> None:
     else:
         try:
             main_menu()
-        except KeyboardInterrupt:
+        except (KeyboardInterrupt, EOFError):
             print(color("\n\n  [!] Interrupted. Goodbye!\n", C.YELLOW))
-            sys.exit(0)
-        except EOFError:
-            # stdin closed (piped input or no terminal): leave quietly
-            print()
             sys.exit(0)
         except Exception as e:
             print(color(f"\n  [✘] Fatal error: {e}", C.RED))
